@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101933'/%3E%3Cpath d='M16 42L27 28L36 35L48 20' stroke='%233b82f6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>LoadLedger — Honest Strength Analytics &amp; Adaptive Planner for Hevy</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --surface: #11182b;
+      --surface-2: #17213a;
+      --border: #253252;
+      --text: #eef3ff;
+      --muted: #93a4c8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #101933 0%, #142244 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .pill-blue { background: var(--accent-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+    .pill-ok { background: var(--ok-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .pill-warn { background: var(--warn-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .pill-danger { background: var(--danger-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    .pill-muted { background: rgba(147,164,200,0.14); color: var(--muted); border: 1px solid var(--border); }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #1e2c4d; border-color: #3b82f6; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #bfdbfe;
+    }
+    .banner {
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner-text {
+      margin: 0;
+      font-size: 0.95rem;
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .lift-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lift-tab {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lift-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .chart-box {
+      width: 100%;
+      background: #0b1224;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .chart-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .lift-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mini-stat {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+    .mini-stat .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .mini-stat .val { font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .diagnosis-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .muscle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .muscle-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .muscle-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .muscle-name {
+      font-weight: 700;
+      text-transform: capitalize;
+      font-size: 0.9rem;
+    }
+    .bar-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #0a1020;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .bar-sweet {
+      position: absolute;
+      left: 36.3%;
+      width: 22.7%;
+      top: 0;
+      bottom: 0;
+      background: rgba(16, 185, 129, 0.22);
+    }
+    .bar-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 999px;
+    }
+    .muscle-rec {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    ul.honesty-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .rx-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .rx-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .rx-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .rx-targets {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+    .rx-rationale {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    pre.json-preview {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #070b15;
+      border: 1px solid var(--border);
+      color: #c7d9ff;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .connect-panel {
+      display: none;
+      margin-bottom: 18px;
+    }
+    .connect-panel.open { display: block; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label { font-size: 0.78rem; color: var(--muted); }
+    .field input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1224;
+      color: var(--text);
+    }
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-grid, .two-col, .rx-list, .form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid, .lift-meta { grid-template-columns: minmax(0, 1fr); }
+      .wrap { padding: 12px 10px 36px; }
+      header.topbar { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-row">
+          <h1>LoadLedger</h1>
+          <span class="pill pill-blue">Works with Hevy API v1</span>
+          <span id="mode-badge" class="pill pill-warn">DEMO_REPLAY · SYNTHETIC</span>
+        </div>
+        <p class="subtitle">Uncertainty-aware e1RM, EWMA ACWR fatigue guardrails, plateau detection &amp; user-confirmed next-session routines.</p>
+      </div>
+      <div class="controls">
+        <button id="btn-prof-16w" class="btn btn-active" type="button">16-Week Lifter (Demo)</button>
+        <button id="btn-prof-sparse" class="btn" type="button">10-Day Sparse (Honesty Test)</button>
+        <button id="btn-connect-toggle" class="btn btn-primary" type="button">Connect Hevy Account</button>
+      </div>
+    </header>
+
+    <section id="connect-panel" class="card connect-panel" aria-label="Connect Hevy Account">
+      <h2>Connect Your Own Hevy Account (OAuth 2.0 or Personal API Key)</h2>
+      <p class="subtitle" style="margin-bottom:12px;">
+        Judges can test LoadLedger on their own Hevy history. Credentials are sent only to the local Python proxy (never stored on disk) to call official <code>https://api.hevyapp.com/v1/</code> endpoints.
+      </p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="input-oauth-token">Hevy OAuth Bearer Token (no Hevy Pro needed)</label>
+          <input id="input-oauth-token" type="password" placeholder="Paste OAuth access_token..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="input-api-key">Or Personal Hevy Pro api-key (UUID)</label>
+          <input id="input-api-key" type="password" placeholder="Paste api-key header value..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btn-live-sync" class="btn btn-primary" type="button">Analyze My Live Hevy History</button>
+        <button id="btn-return-demo" class="btn" type="button">Return to DEMO_REPLAY</button>
+      </div>
+      <div id="connect-status" class="status-note">Ready. Official endpoints: GET /v1/workouts, GET /v1/exercise_templates, POST /v1/routines.</div>
+    </section>
+
+    <section class="banner" aria-label="Headline Decision">
+      <p id="headline-action" class="banner-text"></p>
+      <span id="readiness-pill" class="pill pill-ok"></span>
+    </section>
+
+    <section id="kpi-grid" class="kpi-grid" aria-label="Key Metrics"></section>
+
+    <section class="main-grid">
+      <div class="card">
+        <h2>Lift Trajectory &amp; Uncertainty Band (e1RM + Theil-Sen Slope)</h2>
+        <div id="lift-tabs" class="lift-tabs" role="tablist" aria-label="Tracked Lifts"></div>
+        <div id="chart-box" class="chart-box"></div>
+        <div id="lift-meta" class="lift-meta"></div>
+        <div id="lift-diagnosis" class="diagnosis-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Muscle ACWR Fatigue Matrix (7d Acute : 28d Chronic EWMA)</h2>
+        <p class="subtitle" style="margin-bottom:10px;">Green band marks the 0.80–1.30 productive zone. Spikes &gt;1.50 trigger deload guidance; &lt;21d history withholds ACWR honestly.</p>
+        <div id="muscle-list" class="muscle-list"></div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>What Your Hevy Data Proves</h2>
+        <ul id="list-proves" class="honesty-list"></ul>
+      </div>
+      <div class="card">
+        <h2>What Your Data Cannot Say (Honesty Guardrails)</h2>
+        <ul id="list-cannot" class="honesty-list"></ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Actionable Next-Session Prescriptions &amp; Safe Hevy Routine Builder</h2>
+      <p class="subtitle" style="margin-bottom:12px;">Every target translates directly into an official <code>POST /v1/routines</code> payload (snake_case, valid Hevy RPE enum, rep_range). Nothing is ever written to Hevy without your explicit confirmation.</p>
+      <div id="rx-list" class="rx-list"></div>
+      <div class="confirm-row">
+        <button id="btn-copy-json" class="btn" type="button">Copy Hevy POST /v1/routines JSON</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;color:var(--muted);">
+          <input id="chk-confirm-push" type="checkbox" />
+          I reviewed this routine and confirm pushing it to my connected Hevy account
+        </label>
+        <button id="btn-push-routine" class="btn btn-primary" type="button">Push Routine to Hevy</button>
+        <span id="push-status" class="status-note" style="margin:0;"></span>
+      </div>
+      <pre id="json-preview" class="json-preview"></pre>
+    </section>
+
+    <footer>
+      LoadLedger · Built for Hevy Labs Hackathon (Best Insight &amp; Staff Favorite) · Zero external CDN · Safe DOM rendering · MIT License
+    </footer>
+  </div>
+
+  <script src="./demo-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var SVG_NS = "http://www.w3.org/2000/svg";
+      var currentReport = null;
+      var selectedLiftId = null;
+
+      function el(tag, attrs, text) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            if (k === "className") node.className = attrs[k];
+            else node.setAttribute(k, attrs[k]);
+          });
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function svgEl(tag, attrs, text) {
+        var node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, String(attrs[k])); });
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function statusPillClass(status) {
+        if (status === "DELOAD_RECOMMENDED" || status === "DELOAD_NEEDED" || status === "FATIGUE_MASKED" || status === "DELOAD_PIVOT") return "pill pill-danger";
+        if (status === "TRUE_PLATEAU" || status === "OVERREACHING_WATCH" || status === "PLATEAU_PIVOT" || status === "PLATEAU_BREAKER" || status === "LOW_CONFIDENCE_HIGH_REP") return "pill pill-warn";
+        if (status === "SWEET_SPOT" || status === "PROGRESSING" || status === "READY_TO_PROGRESS" || status === "MICRO_PROGRESS") return "pill pill-ok";
+        return "pill pill-muted";
+      }
+
+      function renderChart(lift) {
+        var box = document.getElementById("chart-box");
+        clearNode(box);
+        var hist = lift.history || [];
+        if (hist.length === 0) {
+          box.appendChild(el("p", { className: "subtitle" }, "No session points available."));
+          return;
+        }
+        var W = 620, H = 220, padL = 46, padR = 16, padT = 18, padB = 30;
+        var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": lift.title + " e1RM chart" });
+
+        var minY = Infinity, maxY = -Infinity;
+        hist.forEach(function (p) {
+          if (p.low_kg < minY) minY = p.low_kg;
+          if (p.high_kg > maxY) maxY = p.high_kg;
+        });
+        var yPad = Math.max(4, (maxY - minY) * 0.15);
+        minY = Math.max(0, minY - yPad);
+        maxY = maxY + yPad;
+
+        function xPos(i) {
+          if (hist.length === 1) return padL + (W - padL - padR) / 2;
+          return padL + (i / (hist.length - 1)) * (W - padL - padR);
+        }
+        function yPos(v) {
+          return padT + (1 - (v - minY) / Math.max(1, maxY - minY)) * (H - padT - padB);
+        }
+
+        // Horizontal grid lines
+        for (var g = 0; g <= 4; g++) {
+          var val = minY + (g / 4) * (maxY - minY);
+          var gy = yPos(val);
+          svg.appendChild(svgEl("line", { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: "#1f2c4a", "stroke-width": 1 }));
+          svg.appendChild(svgEl("text", { x: padL - 6, y: gy + 4, fill: "#8ea2c8", "font-size": 10, "text-anchor": "end" }, val.toFixed(0) + "kg"));
+        }
+
+        // Uncertainty band polygon
+        var upperPts = hist.map(function (p, i) { return xPos(i).toFixed(1) + "," + yPos(p.high_kg).toFixed(1); });
+        var lowerPts = hist.slice().reverse().map(function (p, ri) {
+          var i = hist.length - 1 - ri;
+          return xPos(i).toFixed(1) + "," + yPos(p.low_kg).toFixed(1);
+        });
+        svg.appendChild(svgEl("polygon", { points: upperPts.concat(lowerPts).join(" "), fill: "rgba(59,130,246,0.20)" }));
+
+        // Median e1RM polyline
+        var medPts = hist.map(function (p, i) { return xPos(i).toFixed(1) + "," + yPos(p.e1rm_kg).toFixed(1); }).join(" ");
+        svg.appendChild(svgEl("polyline", { points: medPts, fill: "none", stroke: "#60a5fa", "stroke-width": 2.5, "stroke-linejoin": "round" }));
+
+        // Session dots
+        hist.forEach(function (p, i) {
+          var dotColor = lift.trend_status === "TRUE_PLATEAU" ? "#f59e0b" : (lift.trend_status === "FATIGUE_MASKED" ? "#f43f5e" : "#34d399");
+          svg.appendChild(svgEl("circle", { cx: xPos(i), cy: yPos(p.e1rm_kg), r: 3.4, fill: dotColor, stroke: "#0b1224", "stroke-width": 1.2 }));
+        });
+
+        // X-axis first & last date labels
+        svg.appendChild(svgEl("text", { x: padL, y: H - 8, fill: "#8ea2c8", "font-size": 10 }, hist[0].date));
+        svg.appendChild(svgEl("text", { x: W - padR, y: H - 8, fill: "#8ea2c8", "font-size": 10, "text-anchor": "end" }, hist[hist.length - 1].date));
+        box.appendChild(svg);
+      }
+
+      function renderSelectedLift(report) {
+        var lifts = report.lifts || [];
+        if (!lifts.length) return;
+        var lift = lifts.find(function (l) { return l.exercise_template_id === selectedLiftId; }) || lifts[0];
+        selectedLiftId = lift.exercise_template_id;
+
+        var tabs = document.getElementById("lift-tabs");
+        clearNode(tabs);
+        lifts.forEach(function (l) {
+          var btn = el("button", {
+            type: "button",
+            role: "tab",
+            className: "lift-tab" + (l.exercise_template_id === selectedLiftId ? " active" : ""),
+            "aria-selected": l.exercise_template_id === selectedLiftId ? "true" : "false"
+          }, l.title);
+          btn.addEventListener("click", function () {
+            selectedLiftId = l.exercise_template_id;
+            renderSelectedLift(currentReport);
+          });
+          tabs.appendChild(btn);
+        });
+
+        renderChart(lift);
+
+        var meta = document.getElementById("lift-meta");
+        clearNode(meta);
+        var items = [
+          { label: "Latest e1RM (± Band)", val: lift.latest_e1rm_kg + " kg (" + lift.e1rm_low_kg + "–" + lift.e1rm_high_kg + ")" },
+          { label: "Theil-Sen Slope", val: (lift.slope_kg_per_week >= 0 ? "+" : "") + lift.slope_kg_per_week + " kg/wk (" + lift.slope_pct_per_week + "%)" },
+          { label: "Status · Confidence", val: lift.trend_status.replace(/_/g, " ") + " · " + lift.e1rm_confidence }
+        ];
+        items.forEach(function (it) {
+          var box = el("div", { className: "mini-stat" });
+          box.appendChild(el("div", { className: "label" }, it.label));
+          box.appendChild(el("div", { className: "val" }, it.val));
+          meta.appendChild(box);
+        });
+
+        var diag = document.getElementById("lift-diagnosis");
+        clearNode(diag);
+        diag.appendChild(el("strong", null, lift.title + ": "));
+        diag.appendChild(document.createTextNode(lift.diagnosis));
+        if (lift.e1rm_warning) {
+          diag.appendChild(el("div", { style: "margin-top:6px;color:#fcd34d;font-size:0.82rem;" }, "Honesty Note: " + lift.e1rm_warning));
+        }
+      }
+
+      function renderReport(report) {
+        currentReport = report;
+        var s = report.summary;
+        var h = report.data_honesty;
+
+        var modeBadge = document.getElementById("mode-badge");
+        modeBadge.textContent = report.is_synthetic ? "DEMO_REPLAY · SYNTHETIC" : "LIVE HEVY API";
+        modeBadge.className = report.is_synthetic ? "pill pill-warn" : "pill pill-ok";
+
+        document.getElementById("headline-action").textContent = s.headline_action;
+        var rPill = document.getElementById("readiness-pill");
+        rPill.textContent = s.overall_readiness.replace(/_/g, " ");
+        rPill.className = statusPillClass(s.overall_readiness);
+
+        // KPIs
+        var kpiGrid = document.getElementById("kpi-grid");
+        clearNode(kpiGrid);
+        var plateaus = (report.lifts || []).filter(function (l) { return l.trend_status === "TRUE_PLATEAU"; }).length;
+        var deloads = (report.muscle_fatigue || []).filter(function (m) { return m.status === "DELOAD_RECOMMENDED"; }).length;
+        var kpis = [
+          { label: "Workouts Analyzed", val: s.workout_count + " sessions", sub: s.span_days + " day span (" + (s.first_workout_date || "—") + " → " + (s.last_workout_date || "—") + ")" },
+          { label: "Working Sets Logged", val: String(s.working_sets), sub: "Excludes warmups; weighted by RPE when present" },
+          { label: "RPE Signal Coverage", val: s.rpe_coverage_pct + "%", sub: h.rpe_signal_valid ? "Active: effort-adjusted e1RM & drift enabled" : "Below 50% threshold — RPE drift withheld" },
+          { label: "Actionable Alerts", val: deloads + " Deload · " + plateaus + " Plateau", sub: h.chronic_baseline_valid ? "28-day chronic EWMA baseline verified" : "Short history (<21d) — chronic ACWR withheld" }
+        ];
+        kpis.forEach(function (k) {
+          var c = el("div", { className: "card" });
+          c.appendChild(el("div", { className: "kpi-label" }, k.label));
+          c.appendChild(el("div", { className: "kpi-value" }, k.val));
+          c.appendChild(el("div", { className: "kpi-sub" }, k.sub));
+          kpiGrid.appendChild(c);
+        });
+
+        renderSelectedLift(report);
+
+        // Muscle ACWR Matrix
+        var mList = document.getElementById("muscle-list");
+        clearNode(mList);
+        (report.muscle_fatigue || []).forEach(function (m) {
+          var row = el("div", { className: "muscle-row" });
+          var head = el("div", { className: "muscle-head" });
+          head.appendChild(el("span", { className: "muscle-name" }, m.muscle_group.replace(/_/g, " ") + " · " + m.sets_last_7d + " sets/7d"));
+          var acwrTxt = m.acwr !== null && m.acwr !== undefined ? ("ACWR " + m.acwr.toFixed(2)) : "ACWR withheld";
+          head.appendChild(el("span", { className: statusPillClass(m.status) }, acwrTxt + " · " + m.status.replace(/_/g, " ")));
+          row.appendChild(head);
+
+          var track = el("div", { className: "bar-track" });
+          track.appendChild(el("div", { className: "bar-sweet" }));
+          var pct = m.acwr !== null && m.acwr !== undefined ? Math.min(100, (m.acwr / 2.2) * 100) : 12;
+          var color = m.status === "DELOAD_RECOMMENDED" ? "#f43f5e" : (m.status === "OVERREACHING_WATCH" ? "#f59e0b" : (m.status === "SWEET_SPOT" ? "#10b981" : "#64748b"));
+          var fill = el("div", { className: "bar-fill", style: "width:" + pct.toFixed(1) + "%;background:" + color + ";" });
+          track.appendChild(fill);
+          row.appendChild(track);
+          row.appendChild(el("div", { className: "muscle-rec" }, m.recommendation));
+          mList.appendChild(row);
+        });
+
+        // Data-Honesty Audit Lists
+        var lp = document.getElementById("list-proves");
+        clearNode(lp);
+        (h.what_data_proves || []).forEach(function (item) { lp.appendChild(el("li", null, item)); });
+
+        var lc = document.getElementById("list-cannot");
+        clearNode(lc);
+        (h.what_data_cannot_say || []).forEach(function (item) { lc.appendChild(el("li", null, item)); });
+
+        // Prescriptions & Routine JSON Preview
+        var rxList = document.getElementById("rx-list");
+        clearNode(rxList);
+        (report.prescriptions || []).slice(0, 6).forEach(function (rx) {
+          var card = el("div", { className: "rx-card" });
+          var head = el("div", { className: "rx-head" });
+          head.appendChild(el("strong", null, rx.title));
+          head.appendChild(el("span", { className: statusPillClass(rx.action_tag) }, rx.action_tag.replace(/_/g, " ")));
+          card.appendChild(head);
+          var rpeStr = rx.target_rpe !== null ? (" @ RPE " + rx.target_rpe) : " (log RPE)";
+          card.appendChild(el("div", { className: "rx-targets" }, rx.target_sets + " × " + rx.rep_range.start + "–" + rx.rep_range.end + " reps · " + rx.target_weight_kg + " kg" + rpeStr + " · rest " + rx.rest_seconds + "s"));
+          card.appendChild(el("div", { className: "rx-rationale" }, rx.rationale));
+          rxList.appendChild(card);
+        });
+
+        var pre = document.getElementById("json-preview");
+        pre.textContent = report.next_routine_preview ? JSON.stringify(report.next_routine_preview, null, 2) : "// No routine preview available.";
+      }
+
+      function loadDemoProfile(profileId) {
+        document.getElementById("btn-prof-16w").className = profileId === "synthetic_16w_powerbuilding" ? "btn btn-active" : "btn";
+        document.getElementById("btn-prof-sparse").className = profileId === "synthetic_sparse_honesty_test" ? "btn btn-active" : "btn";
+        selectedLiftId = null;
+
+        if (window.LOADLEDGER_DEMO_DATA && window.LOADLEDGER_DEMO_DATA[profileId]) {
+          renderReport(window.LOADLEDGER_DEMO_DATA[profileId]);
+          return;
+        }
+        fetch("/api/analyze?profile=" + encodeURIComponent(profileId))
+          .then(function (r) { return r.json(); })
+          .then(renderReport)
+          .catch(function (err) {
+            document.getElementById("headline-action").textContent = "Unable to load demo profile: " + String(err);
+          });
+      }
+
+      document.getElementById("btn-prof-16w").addEventListener("click", function () { loadDemoProfile("synthetic_16w_powerbuilding"); });
+      document.getElementById("btn-prof-sparse").addEventListener("click", function () { loadDemoProfile("synthetic_sparse_honesty_test"); });
+      document.getElementById("btn-connect-toggle").addEventListener("click", function () {
+        document.getElementById("connect-panel").classList.toggle("open");
+      });
+      document.getElementById("btn-return-demo").addEventListener("click", function () {
+        document.getElementById("connect-panel").classList.remove("open");
+        loadDemoProfile("synthetic_16w_powerbuilding");
+      });
+
+      document.getElementById("btn-live-sync").addEventListener("click", function () {
+        var token = document.getElementById("input-oauth-token").value.trim();
+        var key = document.getElementById("input-api-key").value.trim();
+        var status = document.getElementById("connect-status");
+        if (!token && !key) {
+          status.textContent = "Please paste a Hevy OAuth Bearer token or Personal api-key first.";
+          return;
+        }
+        status.textContent = "Fetching live workouts & templates from https://api.hevyapp.com/v1/...";
+        fetch("/api/hevy/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ access_token: token || null, api_key: key || null })
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              status.textContent = "Hevy API error: " + (res.body.error || "Unknown error");
+              return;
+            }
+            status.textContent = "Live Hevy history synced successfully.";
+            selectedLiftId = null;
+            renderReport(res.body);
+          })
+          .catch(function () {
+            status.textContent = "Local Python proxy not detected. Run 'python3 -m loadledger.server' to sync live Hevy API credentials.";
+          });
+      });
+
+      document.getElementById("btn-copy-json").addEventListener("click", function () {
+        var txt = document.getElementById("json-preview").textContent;
+        var ps = document.getElementById("push-status");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { ps.textContent = "Copied POST /v1/routines JSON to clipboard."; });
+        } else {
+          ps.textContent = "Select and copy the JSON preview below.";
+        }
+      });
+
+      document.getElementById("btn-push-routine").addEventListener("click", function () {
+        var ps = document.getElementById("push-status");
+        var confirmed = document.getElementById("chk-confirm-push").checked;
+        if (!confirmed) {
+          ps.textContent = "Blocked by safety gate: check the confirmation box first.";
+          return;
+        }
+        var token = document.getElementById("input-oauth-token").value.trim();
+        var key = document.getElementById("input-api-key").value.trim();
+        if (!token && !key) {
+          ps.textContent = "Connect your Hevy OAuth token or api-key first (DEMO_REPLAY is read-only).";
+          return;
+        }
+        ps.textContent = "Pushing routine to POST /v1/routines...";
+        fetch("/api/routine/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_confirmed: true,
+            access_token: token || null,
+            api_key: key || null,
+            payload: currentReport.next_routine_preview
+          })
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            ps.textContent = res.ok ? "Routine saved to your Hevy account!" : ("Error: " + (res.body.error || "Failed"));
+          })
+          .catch(function () {
+            ps.textContent = "Run 'python3 -m loadledger.server' locally to push routines to Hevy.";
+          });
+      });
+
+      loadDemoProfile("synthetic_16w_powerbuilding");
+    })();
+  </script>
+</body>
+</html>
