@@ -1,5 +1,11 @@
 # LoadLedger — Uncertainty-Aware Strength Analytics & Adaptive Planner for Hevy
 
+![Tests](https://img.shields.io/badge/tests-14%20passed%20(0%20warnings)-10b981) [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0ea5e9)](https://kentsmallt.github.io/loadledger-hevy/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> **Live Interactive Demo (Zero Install):** [https://kentsmallt.github.io/loadledger-hevy/](https://kentsmallt.github.io/loadledger-hevy/)
+
+![LoadLedger Dashboard Preview](assets/dashboard-preview.png)
+
 Built for the **Hevy Labs Hackathon** (targeting **Best Insight** & **Staff Favorite**).
 
 LoadLedger turns raw Hevy workout logs into **honest, uncertainty-aware strength insights** and **user-confirmed next-session routines**. Unlike generic gym dashboards that plot overconfident 1RM lines from 15-rep sets or fabricate fatigue scores from three days of logs, LoadLedger explicitly tells lifters **what their Hevy data proves** and **what their data cannot say**.
